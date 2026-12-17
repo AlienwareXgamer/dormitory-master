@@ -9,7 +9,10 @@ class TenantStatus extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['status'];
+    protected $fillable = [
+        'tenant_id',
+        'status',
+    ];
 
     public function tenant()
     {

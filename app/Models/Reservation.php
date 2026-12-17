@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,13 +19,8 @@ class Reservation extends Model
         'roomed_id',
     ];
 
-    public function reservation()
+    public function roomed()
     {
-        return $this->belongsTo(reservation::class);
-    }
-
-    public function roomeds()
-    {
-        return $this->belongsTo(roomeds::class);
+        return $this->belongsTo(Roomed::class, 'roomed_id');
     }
 }

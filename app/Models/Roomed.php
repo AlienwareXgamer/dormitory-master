@@ -8,10 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 class Roomed extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'room_number',
+        'is_reserved',
+    ];
+
     public function reservation()
     {
-        return $this->hasOne(reservation::class);
+        return $this->hasOne(Reservation::class);
     }
-
-
 }

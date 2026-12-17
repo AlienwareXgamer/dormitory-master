@@ -10,10 +10,15 @@ class PendingBill extends Model
     use HasFactory;
 
     protected $fillable = [
-        'description',
-        'amount',
-        'due_date',
         'room_id',
+        'tenant_name',
+        'electricity',
+        'water',
+        'rent',
+        'total_amount',
+        'due_date',
+        'status',
+        'notes',
     ];
 
     public function room()

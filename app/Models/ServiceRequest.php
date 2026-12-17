@@ -23,6 +23,11 @@ class ServiceRequest extends Model
         return $this->belongsTo(Tenant::class);
     }
 
+    public function room()
+    {
+        return $this->belongsTo(Room::class);
+    }
+
     public function progressReports()
     {
         return $this->hasMany(ProgressReport::class);

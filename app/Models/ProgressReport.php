@@ -10,7 +10,7 @@ class ProgressReport extends Model
     use HasFactory;
 
     protected $fillable = [
-        
+        'service_request_id',
         'date',
         'description',
     ];

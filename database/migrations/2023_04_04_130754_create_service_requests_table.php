@@ -22,8 +22,8 @@ class CreateServiceRequestsTable extends Migration
             $table->date('date_issued');
             $table->timestamps();
         
-            $table->foreign('tenant_id')->references('id')->on('tenants');
-            $table->foreign('room_id')->references('room_id')->on('tenants');
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('room_id')->references('id')->on('rooms')->onDelete('cascade');
         });
     }
 
