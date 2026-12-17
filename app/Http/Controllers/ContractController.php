@@ -4,15 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Contract;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ContractController extends Controller
 {
     public function index()
-{
-    $contracts = Contract::all();
+    {
+        $contracts = Contract::latest()->get();
+        return view('contracts.index', compact('contracts'));
+    }
 
-    return view('contracts.index', ['contracts' => $contracts]);
-}
     public function create()
     {
         return view('contracts.create');
@@ -20,27 +22,36 @@ class ContractController extends Controller
 
     public function store(Request $request)
     {
-        $validatedData = $request->validate([
-            'name' => 'required',
+        $request->validate([
+            'name' => 'required|string|max:255',
             'date_issued' => 'required|date',
-            'date_expired' => 'required|date|after:issued_at',
-            'file' => 'required|mimes:pdf|max:2048',
+            'date_expired' => 'required|date|after:date_issued',
+            'file' => 'required|file|mimes:pdf|max:10240',
         ]);
 
-        $fileName = $request->name . '.' . $request->file('file')->getClientOriginalExtension();
-        $filePath = $request->file('file')->storeAs('public/contracts', $fileName);
+        $file = $request->file('file');
+        $fileName = time() . '_' . Str::slug($request->name) . '.' . $file->getClientOriginalExtension();
+        $file->storeAs('contracts', $fileName, 'public');
 
-        $contract = new Contract;
-        $contract->name = $validatedData['name'];
-        $contract->date_issued = $validatedData['date_issued'];
-        $contract-> date_expired = $validatedData['date_expired'];
-        $contract->file = $filePath;
-        $contract->save();
+        Contract::create([
+            'name' => $request->name,
+            'date_issued' => $request->date_issued,
+            'date_expired' => $request->date_expired,
+            'file' => 'contracts/' . $fileName,
+            'is_approved' => false,
+        ]);
 
+        return redirect()->route('contracts.index')->with('success', 'Contract uploaded successfully.');
+    }
 
-        $message = "Successfully uploaded contract!\n\nName: " . $contract->name . "\nDate Issued: " . $contract->date_issued . "\nDate Expire: " . $contract->date_expired;
-        session()->flash('success', $message);
+    public function download($id)
+    {
+        $contract = Contract::findOrFail($id);
 
-        return redirect()->route('landing.index');
+        if (!$contract->file || !Storage::disk('public')->exists($contract->file)) {
+            return redirect()->back()->with('error', 'Contract file not found.');
+        }
+
+        return Storage::disk('public')->download($contract->file);
     }
 }

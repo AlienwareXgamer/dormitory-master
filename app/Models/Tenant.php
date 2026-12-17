@@ -21,6 +21,7 @@ class Tenant extends Authenticatable
         'tenant_status',
         'room_id',
         'privacy_consent_at',
+        'announcements_read_at',
         'guardian_name',
         'guardian_phone',
         'id_document_path',

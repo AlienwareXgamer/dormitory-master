@@ -2,99 +2,68 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Payment;
 use App\Models\Tenant;
+use Illuminate\Http\Request;
 
 class PaymentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
-{
-    $payments = Payment::with('tenant')->get();
-    $tenants = Tenant::all();
-    return view('payments.index', compact('payments', 'tenants'));
-}
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
     {
-        //
+        $payments = Payment::with('tenant.room')->latest('date')->get();
+        $tenants = Tenant::with('room')->orderBy('last_name')->get();
+
+        return view('payments.index', compact('payments', 'tenants'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        $payment = new Payment;
+        $validated = $request->validate([
+            'tenant_id' => 'required|exists:tenants,id',
+            'date' => 'required|date',
+            'electricity' => 'required|numeric|min:0',
+            'water' => 'required|numeric|min:0',
+            'rent' => 'required|numeric|min:0',
+            'mode_of_payment' => 'required|string|max:100',
+            'amount_paid' => 'required|numeric|min:0',
+        ]);
 
-        $payment->tenant_id = $request->tenant_id;
-        $payment->date = $request->date;
-        $payment->electricity = $request->electricity;
-        $payment->water = $request->water;
-        $payment->rent = $request->rent;
-        $payment->mode_of_payment = $request->mode_of_payment;
-        $payment->total_amount = $request->electricity + $request->water + $request->rent;
-        $payment->amount_paid = $request->amount_paid;
+        $validated['total_amount'] = $validated['electricity'] + $validated['water'] + $validated['rent'];
 
-        $payment->save();
+        Payment::create($validated);
 
-        return redirect()->back();
-    }
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
+        return redirect()->route('payments.index')->with('success', 'Payment recorded successfully.');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
+    public function edit(Payment $payment)
     {
-        //
+        $tenants = Tenant::with('room')->orderBy('last_name')->get();
+        return view('payments.edit', compact('payment', 'tenants'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
+    public function update(Request $request, Payment $payment)
     {
-        //
+        $validated = $request->validate([
+            'tenant_id' => 'required|exists:tenants,id',
+            'date' => 'required|date',
+            'electricity' => 'required|numeric|min:0',
+            'water' => 'required|numeric|min:0',
+            'rent' => 'required|numeric|min:0',
+            'mode_of_payment' => 'required|string|max:100',
+            'amount_paid' => 'required|numeric|min:0',
+        ]);
+
+        $validated['total_amount'] = $validated['electricity'] + $validated['water'] + $validated['rent'];
+
+        $payment->update($validated);
+
+        return redirect()->route('payments.index')->with('success', 'Payment updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
+    public function destroy(Payment $payment)
     {
-        //
+        $payment->delete();
+
+        return redirect()->route('payments.index')->with('success', 'Payment deleted successfully.');
     }
 }

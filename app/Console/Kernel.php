@@ -15,7 +15,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        $schedule->command('billing:generate-invoices')->monthlyOn(1, '00:05');
+        $schedule->command('billing:apply-late-fees')->dailyAt('01:00');
     }
 
     /**

@@ -2,60 +2,67 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Aroom;
 use App\Models\Archive;
-
+use App\Models\Aroom;
+use Illuminate\Http\Request;
 
 class ArchiveController extends Controller
 {
     public function create(Aroom $aroom)
-{
-    return view('archives.create', compact('aroom'))->with('id', $aroom->id);
-}
-// TenantController.php
-public function store(Request $request, Aroom $aroom)
-{
-    $request->validate([
-        'first_name' => 'required',
-        'last_name' => 'required',
-        'email' => 'required|email|unique:archives,email',
-        'address' => 'required',
-        'status'=> "required",
-        'phone_number' => 'required',
-    ]);
+    {
+        return view('archives.create', compact('aroom'));
+    }
 
-    $archive = Archive::create($request->all());
-    $aroom->archive()->save($archive);
+    public function store(Request $request, Aroom $aroom)
+    {
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'email' => 'required|email|unique:archives,email',
+            'address' => 'required|string|max:255',
+            'phone_number' => 'required|string|max:20',
+            'status' => 'required|string|max:50',
+        ]);
 
-    $aroom = Aroom::findOrFail($request->get('aroom_id'));
-    $aroom->is_archived = true;
-    $aroom->save();
+        $validated['aroom_id'] = $aroom->id;
 
-    return redirect()->route('arooms.index', $aroom)->with('success', 'Archive has been added to the room.');
-}
+        Archive::create($validated);
+        $aroom->update(['is_archived' => true]);
+
+        return redirect()->route('arooms.index')->with('success', 'Tenant archived successfully.');
+    }
 
     public function edit(Archive $archive)
     {
-        return view('archives.edit', compact('archive'));
+        $aroom = $archive->aroom;
+        return view('archives.edit', compact('archive', 'aroom'));
     }
 
     public function update(Request $request, Archive $archive)
     {
-        $archive->update($request->all());
-        return redirect()->route('arooms.index');
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'email' => 'required|email|unique:archives,email,' . $archive->id,
+            'address' => 'required|string|max:255',
+            'phone_number' => 'required|string|max:20',
+            'status' => 'required|string|max:50',
+        ]);
+
+        $archive->update($validated);
+
+        return redirect()->route('arooms.index')->with('success', 'Archive record updated.');
     }
 
     public function destroy(Archive $archive)
     {
-        $aroom_id = $archive->aroom_id;
+        $aroom = $archive->aroom;
+        if ($aroom) {
+            $aroom->update(['is_archived' => false]);
+        }
 
         $archive->delete();
 
-        $aroom = Aroom::findOrFail($aroom_id);
-        $aroom->is_archived = false;
-        $aroom->save();
-
-        return redirect()->route('arooms.index');
+        return redirect()->route('arooms.index')->with('success', 'Archive record deleted.');
     }
 }

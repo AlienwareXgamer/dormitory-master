@@ -2,60 +2,89 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Room;
 use App\Models\PendingBill;
-
+use App\Models\Room;
+use Illuminate\Http\Request;
 
 class PendingBillsController extends Controller
 {
-    public function create(Room $room)
+    public function index()
     {
-        return view('pending-bills.create', compact('room'))->with('id', $room->id);
+        $pendingBills = PendingBill::with('room')->latest()->get();
+        return view('pending-bills.index', compact('pendingBills'));
     }
 
-    public function store(Request $request, Room $room)
+    public function create()
     {
-        $request->validate([
-            'description' => 'required',
-            'amount' => 'required|numeric',
-            'due_date' => 'required|date',
+        $rooms = Room::with('tenant')->orderBy('room_number')->get();
+        return view('pending-bills.create', compact('rooms'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'room_id' => 'required|exists:rooms,id',
+            'tenant_name' => 'nullable|string|max:255',
+            'electricity' => 'required|numeric|min:0',
+            'water' => 'required|numeric|min:0',
+            'rent' => 'required|numeric|min:0',
+            'due_date' => 'nullable|date',
+            'status' => 'required|in:pending,paid',
+            'notes' => 'nullable|string|max:1000',
         ]);
 
-        $pendingBill = PendingBill::create([
-            'description' => $request->get('description'),
-            'amount' => $request->get('amount'),
-            'due_date' => $request->get('due_date'),
-            'room_id' => $room->id,
-        ]);
+        $validated['total_amount'] = $validated['electricity'] + $validated['water'] + $validated['rent'];
 
-        $room->has_pending_bills = true;
-        $room->save();
+        $bill = PendingBill::create($validated);
+        $this->syncRoomPendingFlag($bill->room_id);
 
-        return redirect()->route('rooms.index')->with('success', 'Pending bill has been added for the room.');
+        return redirect()->route('pending_bills.index')->with('success', 'Pending bill created successfully.');
     }
 
     public function edit(PendingBill $pendingBill)
     {
-        return view('pending-bills.edit', compact('pendingBill'));
+        $rooms = Room::with('tenant')->orderBy('room_number')->get();
+        return view('pending-bills.edit', compact('pendingBill', 'rooms'));
     }
 
     public function update(Request $request, PendingBill $pendingBill)
     {
-        $pendingBill->update($request->all());
-        return redirect()->route('rooms.index');
+        $validated = $request->validate([
+            'room_id' => 'required|exists:rooms,id',
+            'tenant_name' => 'nullable|string|max:255',
+            'electricity' => 'required|numeric|min:0',
+            'water' => 'required|numeric|min:0',
+            'rent' => 'required|numeric|min:0',
+            'due_date' => 'nullable|date',
+            'status' => 'required|in:pending,paid',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
+        $oldRoomId = $pendingBill->room_id;
+        $validated['total_amount'] = $validated['electricity'] + $validated['water'] + $validated['rent'];
+
+        $pendingBill->update($validated);
+        $this->syncRoomPendingFlag($oldRoomId);
+        $this->syncRoomPendingFlag($pendingBill->room_id);
+
+        return redirect()->route('pending_bills.index')->with('success', 'Pending bill updated successfully.');
     }
 
     public function destroy(PendingBill $pendingBill)
     {
-        $room_id = $pendingBill->room_id;
-
+        $roomId = $pendingBill->room_id;
         $pendingBill->delete();
+        $this->syncRoomPendingFlag($roomId);
 
-        $room = Room::findOrFail($room_id);
-        $room->has_pending_bills = false;
-        $room->save();
+        return redirect()->route('pending_bills.index')->with('success', 'Pending bill deleted successfully.');
+    }
 
-        return redirect()->route('rooms.index');
+    private function syncRoomPendingFlag($roomId)
+    {
+        $room = Room::find($roomId);
+        if ($room) {
+            $hasPending = PendingBill::where('room_id', $roomId)->where('status', 'pending')->exists();
+            $room->update(['has_pending_bills' => $hasPending]);
+        }
     }
 }

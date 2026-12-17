@@ -2,21 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Room;
 use App\Models\Roomed;
-use App\Models\Reservation;
 
 class RoomedController extends Controller
 {
-    // public function index()
-    // {
-    //     $rooms = Room::with('tenant')->get();
-    //     return view('rooms.index', compact('rooms'));
-    // }
     public function index()
-{
-    $roomeds = Roomed::all();
-    return view('roomeds.index', ['roomeds' => $roomeds]);
-}
-}
+    {
+        $roomeds = Roomed::with('reservation')->orderBy('room_number')->get();
+        $occupiedRoomNumbers = Room::where('is_occupied', true)->pluck('room_number')->all();
 
+        return view('roomeds.index', compact('roomeds', 'occupiedRoomNumbers'));
+    }
+}
