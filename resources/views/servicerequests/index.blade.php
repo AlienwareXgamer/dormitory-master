@@ -1,230 +1,168 @@
 @extends('layouts.app')
 
+@section('title', 'Service Requests')
+
 @section('content')
+<div class="max-w-screen-xl mx-auto px-4 py-8 space-y-8">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">Service Requests</h1>
+        <p class="text-sm text-gray-500">Submit maintenance requests and track progress reports</p>
+    </div>
 
+    @if ($errors->any())
+        <div class="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
 
-   <div class="mt-4 ml-80">
-        <form action="{{ route('service_requests.store') }}" method="POST">
-            @csrf
-            <label for="name" class="text-l font-semibold font-Montserrat" style="margin-left: 0rem; color: #888888">Name:</label>
-            <input class="form-control drop-shadow-2xl bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-80 pl-2 p-2.5 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" style="color: #22215B; margin-top: 1rem; "type="text" name="name"><br>
-            <label for="tenant_id" class="text-l font-semibold font-Montserrat" style="margin-left: 0rem; color: #888888">Requested By:</label>
-            <select class="form-control drop-shadow-2xl bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-80 pl-2 p-2.5 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" style="color: #22215B; margin-top: 1rem; "name="tenant_id" id="tenant_id" class="form-control">
-                @foreach ($tenants as $tenant)
-                    <option value="{{ $tenant->id }}" data-room-id="{{ $tenant->room_id }}">{{ $tenant->first_name }} {{ $tenant->last_name }}</option>
-                @endforeach
-            </select>
-            <br>
-            <label for="room_id" class="text-l font-semibold font-Montserrat" style="margin-left: 0rem; color: #888888">Room</label>
-            <input class="form-control drop-shadow-2xl bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-80 pl-2 p-2.5 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" style="color: #22215B; margin-top: 1rem; "type="text" name="room_id" id="room_id" class="form-control">
-            <button type="submit" class="drop-shadow-2xl mt-8 text-xl text-white bg-primary-600 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-full text-md px-10 py-2.5 sm:text-center " style="background-color:#22215B; height: 3.5rem; width: 50rem;">Create Service Request</button>
-        </form>
-      </div>
-
-
-        @foreach ($serviceRequests as $serviceRequest)
-
-
-
-
-        @if ($serviceRequest->status == 'in_progress')
-
-
-        <div class="grid h-full place-items-center">
-            <div class="sm:w-3/4 rounded overflow-hidden shadow-lg" style="background-color: #ee1a1a4a;">
-              <div class="px-6 py-4">
-                  <div class="border-b-2 font-bold text-sm mb-4" style="border-color: #B0A6A6">Service Request #{{ $serviceRequest->id }}: 
-                  <div class="inline-block font-bold text-xl mb-8">{{ $serviceRequest->name }}</div>
-                  <div class="float-right border-l-2 pl-4 inline-block font-bold text-xl mb-2" style="border-color: #B0A6A6">Status: 
-              <p1 class="block" style="color: #F6980A;">{{ ucfirst(str_replace('_', ' ', $serviceRequest->status)) }}</p1>
+    <form method="POST" action="{{ route('service_requests.store') }}" class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+        @csrf
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">New Service Request</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Request Title</label>
+                <input id="name" type="text" name="name" value="{{ old('name') }}" required
+                    placeholder="e.g., Leaky faucet" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
             </div>
-              </div>
-              <form action="{{ route('service_requests.progress_reports.store', $serviceRequest->id) }}" method="POST">
-              <p1 class="font-mono font-medium text-md"style="color: #817171">PROGRESS:</p1>
-              @csrf
-              <input type="text" name="description" style="height: 3rem; width:20rem;" placeholder="Type Description of Service Request" class="block border-2  font-mono mt-1 ml-4 mb-4 p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl dark:bg-gray-100 dark:placeholder-gray-400">
-                <button type="submit" class="font-mono inline-block float-right shadow-xl text-black bg-primary-600 focus:ring-4 focus:outline-none focus:ring-primary-300 rounded-lg font-normal text-sm px-2 sm:text-center " style="background-color:#ADDDD0; height: 2.5rem; width: 10rem;">Update Progress</button>
-            </form>
-              </div>
-                <div class="font-mono px-6 pt-2 pb-2">
-                  <p1 class="font-medium text-md"style="color: #817171">Progress Report:</p1>
-                  <table class="sm:w-full pb-4">
-                  <th class="font-medium border-r-2 border-b-2" style="color: #817171; border-color: #B0A6A6">Date</th>
-                  <th class="font-medium border-b-2" style="color: #817171;border-color: #B0A6A6">Description</th>
-                </div>
-                  <tbody class="pt-8" >
-                    @foreach ($serviceRequest->progressReports as $progressReport)
-                    <tr class="p-3.5"><th class="font-normal">{{ $progressReport->date }}</th>
-                      <th class="font-normal" style="border-color: #B0A6A6">{{ $progressReport->description }}</th>
-                    </tr>
-                    @endforeach
-                  </tbody>
-                  
-                  </table>
-                  
-          
-                  
-                  <div class="content-center text-center inline-block ">
-                  
-                    <ul class="inline-block list-none ">
-                      <li>
-                        <img class="inline-block mt-2 "src="/assets/fade.jfif" style="border-radius: 10rem; height: 5rem; width: 5rem;">
-                      </li>
-                    </ul>
-                    
-                  </div>
-                  <div class="content-center font-mono pl-4 pr-4 pt-0 inline-block"><h5 class="block uppercase font-medium text-gray-500" style="color: #817171">Requested By:</h5>
-                    <h5 class="block uppercase font-semibold mb-2.5 text-gray-800">{{ $serviceRequest->tenant->first_name }} {{ $serviceRequest->tenant->last_name }}</h5></div>
-                  
-                    <div class="content-center font-mono border-l-2 pl-8 pr-8 text-center inline-block" style="border-color: #B0A6A6">
-                      
-                      <tr class="inline-block list-none mb-0">
-                        
-                        <th>
-                          <a href="#!" class="font-medium text-gray-800" style="color: #817171">Room #</a>
-                        </th>
-                        <th>
-                          <a href="#!" class="font-medium text-gray-800">{{ $serviceRequest->room_id }}</a>
-                        </th>
-                        
-                      </tr>
-                        
-                          
-                          </div>
-          
-                          <div class="content-center font-mono border-l-2 pl-8 pr-8 text-center inline-block" style="border-color: #B0A6A6">
-                      
-                            <tr class="inline-block list-none mb-0">
-                              
-                              <th>
-                                <a href="#!" class="font-medium text-gray-800" style="color: #817171">Date Issued:</a>
-                              </th>
-                              <th>
-                                <a href="#!" class="font-medium text-gray-800">{{ $serviceRequest->date_issued }}</a>
-                              </th>
-                              
-                            </tr>
-                              
-                                
-                                </div>
-                                <div class="content-center font-mono border-l-2 pl-8 pr-8 text-center inline-block" style="border-color: #B0A6A6">
-                      
-                                  <tr class="inline-block list-none mb-0">
-                                    <th>
-                                     
-                                    </th>
-                                    <th>
-                                        <form action="{{ route('service_requests.update', $serviceRequest->id) }}" method="POST">
-                                            @csrf
-                                            @method('PUT')
-                                            <button type="submit" class="font-mono inline-block float-right shadow-xl text-black bg-primary-600 focus:ring-4 focus:outline-none focus:ring-primary-300 rounded-lg font-normal text-sm px-2 sm:text-center " style="background-color:#ADDDD0; height: 2.5rem; width: 10rem;">Complete Request</button>
-                                        </form>
-                                    </th> 
-                                  </tr>
-                                    
-                                      
-                                      </div>
-                          
-              </div>
-                </div>
-            @else
-            <div class="grid h-full place-items-center">
-            <div class="mt-5 sm:w-3/4 rounded overflow-hidden shadow-lg" style="background-color: #39e46925">
-                <div class="px-6 py-4">
-                    <div class="border-b-2 font-bold text-sm mb-4" style="border-color: #B0A6A6">Service Request #{{ $serviceRequest->id }}:
-                    <div class="inline-block font-bold text-xl mb-8">{{ $serviceRequest->name }}</div>
-                    <div class="float-right border-l-2 pl-4 inline-block font-bold text-xl mb-2" style="border-color: #B0A6A6">Status: 
-                
-                <p1 class="block" style="color: #0A3EF6;">{{ ucfirst(str_replace('_', ' ', $serviceRequest->status)) }}</p1></div>
-                </div>
-               
-                </div>
-                  <div class="font-mono px-6 pt-2 pb-2">
-                    <p1 class="font-medium text-md"style="color: #817171">Progress Report:</p1>
-                    <table class="sm:w-full pb-4">
-                    <th class="font-medium border-r-2 border-b-2" style="color: #817171; border-color: #B0A6A6">Date</th>
-                    <th class="font-medium border-b-2" style="color: #817171;border-color: #B0A6A6">Description</th>
-                  </div>
-                  <tbody class="pt-8" >
-                    @foreach ($serviceRequest->progressReports as $progressReport)
-                    <tr class="p-3.5"><th class="font-normal">{{ $progressReport->date }}</th>
-                      <th class="font-normal" style="border-color: #B0A6A6">{{ $progressReport->description }}</th>
-                    </tr>
-                    @endforeach
-                  </tbody>
-                  
-                  </table>
-                  
-          
-                  
-                  <div class="content-center text-center inline-block ">
-                  
-                    <ul class="inline-block list-none ">
-                      <li>
-                        <img class="inline-block mt-2 "src="/assets/fade.jfif" style="border-radius: 10rem; height: 5rem; width: 5rem;">
-                      </li>
-                    </ul>
-                    
-                  </div>
-                  <div class="content-center font-mono pl-4 pr-4 pt-0 inline-block"><h5 class="block uppercase font-medium text-gray-500" style="color: #817171">Requested By:</h5>
-                    <h5 class="block uppercase font-semibold mb-2.5 text-gray-800">{{ $serviceRequest->tenant->first_name }} {{ $serviceRequest->tenant->last_name }}</h5></div>
-                  
-                    <div class="content-center font-mono border-l-2 pl-8 pr-8 text-center inline-block" style="border-color: #B0A6A6">
-                      
-                      <tr class="inline-block list-none mb-0">
-                        
-                        <th>
-                          <a href="#!" class="font-medium text-gray-800" style="color: #817171">Room #</a>
-                        </th>
-                        <th>
-                          <a href="#!" class="font-medium text-gray-800">{{ $serviceRequest->room_id }}</a>
-                        </th>
-                        
-                      </tr>
-                        
-                          
-                          </div>
-          
-                          <div class="content-center font-mono border-l-2 pl-8 pr-8 text-center inline-block" style="border-color: #B0A6A6">
-                      
-                            <tr class="inline-block list-none mb-0">
-                              
-                              <th>
-                                <a href="#!" class="font-medium text-gray-800" style="color: #817171">Date Issued:</a>
-                              </th>
-                              <th>
-                                <a href="#!" class="font-medium text-gray-800">{{ $serviceRequest->date_issued }}</a>
-                              </th>
-                              
-                            </tr>
-                              
-                                
-                                </div>
-                                <div class="content-center font-mono border-l-2 pl-8 pr-8 text-center inline-block" style="border-color: #B0A6A6">
-                      
-                                  <tr class="inline-block list-none mb-0">
-                                    <th>
-                                     
-                                    </th> 
-                                  </tr>
-                                    
-                                    </div>
-                        
-                                  
-              </div>
-            </div>
-          </div>
-            @endif
-        @endforeach
 
-    <script>
-        const tenantSelect = document.querySelector('#tenant_id');
-        const roomInput = document.querySelector('#room_id');
-        tenantSelect.addEventListener('change', (event) => {
-            const selectedOption = event.target.selectedOptions[0];
-            const roomId = selectedOption.dataset.roomId;
-            roomInput.value = roomId;
-        });
-    </script>
-    
+            <div>
+                <label for="tenant_id" class="block text-sm font-medium text-gray-700 mb-1">Tenant</label>
+                <select id="tenant_id" name="tenant_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                    @foreach ($tenants as $tenant)
+                        <option value="{{ $tenant->id }}" data-room-id="{{ $tenant->room_id }}" {{ old('tenant_id') == $tenant->id ? 'selected' : '' }}>
+                            {{ $tenant->first_name }} {{ $tenant->last_name }} (Room {{ $tenant->room->room_number ?? 'N/A' }})
+                        </option>
+                    @endforeach
+                </select>
+                <input type="hidden" id="room_id" name="room_id" value="{{ old('room_id', $tenants->first()->room_id ?? '') }}">
+            </div>
+
+            <div>
+                <label for="date_issued" class="block text-sm font-medium text-gray-700 mb-1">Date Issued</label>
+                <input id="date_issued" type="date" name="date_issued" value="{{ old('date_issued', date('Y-m-d')) }}" required
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            </div>
+
+            <div class="flex items-end">
+                <button type="submit" class="w-full py-2 px-4 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-semibold rounded-lg transition-colors">
+                    Submit Request
+                </button>
+            </div>
+        </div>
+    </form>
+
+    {{-- In Progress Requests --}}
+    <div class="space-y-4">
+        <h2 class="text-xl font-bold text-gray-800">In Progress</h2>
+        @forelse ($inProgressRequests as $req)
+            <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800">{{ $req->name }}</h3>
+                        <p class="text-sm text-gray-500">
+                            Tenant: {{ $req->tenant->first_name ?? 'Unknown' }} {{ $req->tenant->last_name ?? '' }} |
+                            Room {{ $req->room->room_number ?? 'N/A' }} |
+                            Issued: {{ $req->date_issued }}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-700">In Progress</span>
+                        @auth('admin')
+                            <form method="POST" action="{{ route('service_requests.update', $req) }}">
+                                @csrf
+                                @method('PUT')
+                                <button type="submit" class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg">
+                                    Mark Completed
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('service_requests.destroy', $req) }}" onsubmit="return confirm('Delete this request?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold rounded-lg">
+                                    Delete
+                                </button>
+                            </form>
+                        @endauth
+                    </div>
+                </div>
+
+                @if ($req->progressReports->isNotEmpty())
+                    <div class="border-t border-gray-100 pt-3 space-y-2">
+                        <p class="text-xs font-semibold uppercase text-gray-500">Progress Reports</p>
+                        @foreach ($req->progressReports as $report)
+                            <div class="text-sm bg-gray-50 rounded-lg p-3">
+                                <span class="font-semibold text-gray-700">{{ $report->date }}:</span>
+                                <span class="text-gray-600">{{ $report->description }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                @auth('admin')
+                    <form method="POST" action="{{ route('service_requests.add_progress_report', $req) }}" class="border-t border-gray-100 pt-3 flex flex-col sm:flex-row gap-2">
+                        @csrf
+                        <input type="date" name="date" value="{{ date('Y-m-d') }}" required class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm">
+                        <input type="text" name="description" required placeholder="Add progress report..." class="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg text-sm">
+                        <button type="submit" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg">
+                            Add Report
+                        </button>
+                    </form>
+                @endauth
+            </div>
+        @empty
+            <p class="text-sm text-gray-500 bg-white border border-gray-200 rounded-xl p-6 text-center">No in-progress service requests.</p>
+        @endforelse
+    </div>
+
+    {{-- Completed Requests --}}
+    <div class="space-y-4">
+        <h2 class="text-xl font-bold text-gray-800">Completed</h2>
+        @forelse ($completedRequests as $req)
+            <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800">{{ $req->name }}</h3>
+                        <p class="text-sm text-gray-500">
+                            Tenant: {{ $req->tenant->first_name ?? 'Unknown' }} {{ $req->tenant->last_name ?? '' }} |
+                            Room {{ $req->room->room_number ?? 'N/A' }} |
+                            Issued: {{ $req->date_issued }}
+                        </p>
+                    </div>
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700 self-start">Completed</span>
+                </div>
+                @if ($req->progressReports->isNotEmpty())
+                    <div class="border-t border-gray-100 pt-3 space-y-2">
+                        @foreach ($req->progressReports as $report)
+                            <div class="text-sm bg-gray-50 rounded-lg p-3">
+                                <span class="font-semibold text-gray-700">{{ $report->date }}:</span>
+                                <span class="text-gray-600">{{ $report->description }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        @empty
+            <p class="text-sm text-gray-500 bg-white border border-gray-200 rounded-xl p-6 text-center">No completed service requests.</p>
+        @endforelse
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tenantSelect = document.getElementById('tenant_id');
+        const roomInput = document.getElementById('room_id');
+        function syncRoomId() {
+            const selected = tenantSelect.options[tenantSelect.selectedIndex];
+            if (selected) {
+                roomInput.value = selected.getAttribute('data-room-id') || '';
+            }
+        }
+        if (tenantSelect && roomInput) {
+            syncRoomId();
+            tenantSelect.addEventListener('change', syncRoomId);
+        }
+    });
+</script>
 @endsection

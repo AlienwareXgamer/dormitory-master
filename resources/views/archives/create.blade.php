@@ -1,69 +1,61 @@
 @extends('layouts.app')
 
+@section('title', 'Add Archive Record')
+
 @section('content')
-    <div class="container">
-        <h1>Add Archive to Room {{ $aroom->id }}</h1>
+<div class="max-w-2xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Add Archive Record (Room {{ $aroom->room_number }})</h1>
 
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+    @if ($errors->any())
+        <div class="mb-4 rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('archives.store', $aroom) }}" class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 space-y-4">
+        @csrf
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label for="first_name" class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                <input id="first_name" type="text" name="first_name" value="{{ old('first_name') }}" required
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
             </div>
-        @endif
-
-        <form action="{{ route('archives.store', $aroom) }}" method="POST">
-            @csrf
-
-            <div class="form-group">
-                <input type="hidden" name="aroom_id" value="{{ $aroom->id }}">
-                <label for="first_name">First Name</label>
-                <input type="text" name="first_name" id="first_name" class="form-control" value="{{ old('first_name') }}"
-                    style=" border-style: solid;
-                border-width: 2px;" required>
+            <div>
+                <label for="last_name" class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                <input id="last_name" type="text" name="last_name" value="{{ old('last_name') }}" required
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
             </div>
+        </div>
 
-            <div class="form-group">
-                <label for="last_name">Last Name</label>
-                <input type="text" style=" border-style: solid;
-                border-width: 2px;" name="last_name"
-                    id="last_name" class="form-control" value="{{ old('last_name') }}" required>
-            </div>
+        <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+        </div>
 
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" style=" border-style: solid;
-                border-width: 2px;" name="email"
-                    id="email" class="form-control" value="{{ old('email') }}" required>
-            </div>
+        <div>
+            <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+            <input id="address" type="text" name="address" value="{{ old('address') }}" required
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+        </div>
 
-            <div class="form-group">
-                <label for="address">Address</label>
-                <input type="text" style=" border-style: solid;
-                border-width: 2px;" name="address"
-                    id="address" class="form-control" value="{{ old('address') }}" required>
-            </div>
+        <div>
+            <label for="phone_number" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+            <input id="phone_number" type="text" name="phone_number" value="{{ old('phone_number') }}" required
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+        </div>
 
-            <div class="form-group">
-                <label for="phone">Phone Number</label>
-                <input type="tel" style=" border-style: solid;
-                border-width: 2px;" name="phone_number"
-                    id="phone" class="form-control" value="{{ old('phone') }}" required>
-            </div>
+        <input type="hidden" name="status" value="archived">
 
-            <div class="form-group">
-                <label for="status">Status</label>
-                <select name="status" id="status" class="form-control" required>
-                    <option value="">Select status</option>
-                    <option value="single" {{ old('status') === 'single' ? 'selected' : '' }}>Single</option>
-                    <option value="married" {{ old('status') === 'married' ? 'selected' : '' }}>Married</option>
-                    <option value="divorced" {{ old('status') === 'divorced' ? 'selected' : '' }}>Divorced</option>
-                </select>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Add Archive</button>
-        </form>
-    </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+            <a href="{{ route('arooms.index') }}" class="text-sm text-gray-600 hover:underline">Cancel</a>
+            <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-semibold rounded-lg">
+                Save Archive
+            </button>
+        </div>
+    </form>
+</div>
 @endsection

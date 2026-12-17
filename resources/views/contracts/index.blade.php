@@ -1,66 +1,95 @@
 @extends('layouts.app')
 
-@section('content')
-@if (session('success'))
-    <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mt-6" role="alert">
-        <p class="font-bold">{{ __('Success') }}</p>
-        <p>{{ session('success') }}</p>
-    </div>
-@endif
-<div style="margin: 0rem;">
-    <div class="w-full bg-cover bg-bottom" style="height: 50rem; background-image: url(/assets/background.png);">
+@section('title', 'Upload Contract')
 
-    <div style="padding-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;">
-      <div style="padding-top: 1rem; width: 50rem; margin-right: 2rem;">
-        <div class="container place-items-center">
-                        <div class="panel-body place-items-center">
-                            <form action="{{ route('contracts.store') }}" method="POST" enctype="multipart/form-data">
-                                @csrf
-                                <div class="mb-6">
-                                    <div class="form-group">
-                                        <label for="name">Name</label>
-                                        <input type="text" id="name" name="name" style="height: 3rem; width:20rem;" class="form-control block border-2  font-mono mt-1 ml-4 mb-4 p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl dark:bg-gray-100 dark:placeholder-gray-400" required>
-                                       
-                                    </div>
-                                </div>
-                                <div class="grid gap-6 mb-6 md:grid-cols-2">
-                                <div class="form-group">
-                                    <label for="date_issued">Contract Date Issued</label>
-                                    <input type="date" class="form-control block border-2  font-mono mt-1 ml-4 mb-4 p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl dark:bg-gray-100 dark:placeholder-gray-400" id="date_issued" name="date_issued" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="date_expired">Contract End Date</label>
-                                    <input type="date" class="form-control block border-2  font-mono mt-1 ml-4 mb-4 p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl dark:bg-gray-100 dark:placeholder-gray-400" id="date_expired" name="date_expired" required>
-                                </div>
-                            </div>
-                                <div class="form-group">
-                                    <label for="file">Upload Contract</label>
-                                    <input type="file" style="background-color: #b6b6b6;" class="appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="file" name="file" required>
-                                </div>
-                                <br>
-                                <button type="submit" class="text-white font-Montserrat font-medium font-xl rounded" style="background-color:#22215B; height:4rem; width: 100%;">Upload Contract (For Tenants)</button>
-                            </form>
-                            
-                    </div>
+@section('content')
+<div class="max-w-4xl mx-auto px-4 py-8 space-y-8">
+    @auth('admin')
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+        <h1 class="text-2xl font-bold text-gray-800 mb-1">Upload Contract</h1>
+        <p class="text-sm text-gray-500 mb-6">Upload a dormitory contract (PDF, max 10MB).</p>
+
+        @if ($errors->any())
+            <div class="mb-4 rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('contracts.store') }}" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Tenant / Contract Name</label>
+                <input id="name" type="text" name="name" value="{{ old('name') }}" required
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="date_issued" class="block text-sm font-medium text-gray-700 mb-1">Date Issued</label>
+                    <input id="date_issued" type="date" name="date_issued" value="{{ old('date_issued') }}" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                </div>
+                <div>
+                    <label for="date_expired" class="block text-sm font-medium text-gray-700 mb-1">Date Expired</label>
+                    <input id="date_expired" type="date" name="date_expired" value="{{ old('date_expired') }}" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
                 </div>
             </div>
-        </div>
+
+            <div>
+                <label for="file" class="block text-sm font-medium text-gray-700 mb-1">Contract PDF</label>
+                <input id="file" type="file" name="file" accept="application/pdf" required
+                    class="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-cyan-50 file:text-cyan-700 hover:file:bg-cyan-100">
+            </div>
+
+            <button type="submit" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-semibold rounded-lg transition-colors">
+                Upload Contract
+            </button>
+        </form>
     </div>
-          <div style="padding-top: 1rem;"></div>
-      </div>
-  </div>
+    @endauth
 
- 
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-x-auto">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-800">Submitted Contracts</h2>
+        </div>
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+                <tr>
+                    <th class="px-4 py-3 text-left">Name</th>
+                    <th class="px-4 py-3 text-left">Date Issued</th>
+                    <th class="px-4 py-3 text-left">Date Expired</th>
+                    <th class="px-4 py-3 text-center">Status</th>
+                    <th class="px-4 py-3 text-center">File</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @forelse ($contracts as $contract)
+                    <tr>
+                        <td class="px-4 py-3 font-medium">{{ $contract->name }}</td>
+                        <td class="px-4 py-3">{{ $contract->date_issued }}</td>
+                        <td class="px-4 py-3">{{ $contract->date_expired }}</td>
+                        <td class="px-4 py-3 text-center">
+                            @if ($contract->is_approved)
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-700">Approved</span>
+                            @else
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700">Pending</span>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <a href="{{ route('contracts.download', $contract->id) }}" class="text-cyan-600 hover:underline font-semibold">Download PDF</a>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="px-4 py-6 text-center text-gray-500">No contracts available yet.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
-
-    
-<script>
-    // Set the file input field name based on the value of the name input field
-    const nameInput = document.getElementById('name');
-    const pdfInput = document.getElementById('pdf');
-    nameInput.addEventListener('input', () => {
-        const fileName = nameInput.value.replace(/\s+/g, '-').toLowerCase() + '.pdf';
-        pdfInput.setAttribute('name', 'pdf_' + fileName);
-    });
-</script>
 @endsection

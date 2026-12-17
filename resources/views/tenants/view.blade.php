@@ -1,57 +1,46 @@
 @extends('layouts.app')
 
+@section('title', 'View Tenant')
+
 @section('content')
+<div class="max-w-2xl mx-auto px-4 py-8">
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+            <h1 class="text-2xl font-bold text-gray-800">{{ $tenant->first_name }} {{ $tenant->last_name }}</h1>
+            <span class="px-3 py-1 text-xs font-semibold rounded-full bg-cyan-100 text-cyan-800">
+                Room {{ $room->room_number ?? 'N/A' }}
+            </span>
+        </div>
 
-<div class="sm:ml-30">
-    <div class="w-screen h-screen bg-scroll bg-cover bg-bottom" style="background-image: url(/assets/background.png);" >
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div>
+                <dt class="text-gray-500">Email</dt>
+                <dd class="font-medium text-gray-900">{{ $tenant->email }}</dd>
+            </div>
+            <div>
+                <dt class="text-gray-500">Phone Number</dt>
+                <dd class="font-medium text-gray-900">{{ $tenant->phone_number }}</dd>
+            </div>
+            <div class="sm:col-span-2">
+                <dt class="text-gray-500">Address</dt>
+                <dd class="font-medium text-gray-900">{{ $tenant->address }}</dd>
+            </div>
+            <div>
+                <dt class="text-gray-500">Account Status</dt>
+                <dd class="font-medium text-gray-900 capitalize">{{ $tenant->status }}</dd>
+            </div>
+            <div>
+                <dt class="text-gray-500">Dormitory Presence</dt>
+                <dd class="font-medium text-gray-900">{{ $tenant->tenant_status === 'in_dormitory' ? 'In Dormitory' : 'Out of Dormitory' }}</dd>
+            </div>
+        </dl>
 
-      <h1 class="font-Montserrat text-center font-bold leading-tight text-4xl mt-0 mb-2" style=" color: #22215B; padding-top:2%;">Tenant Profile</h1>
-
-
-      <form style="float:center" class="text-center" method="GET" action="<?php echo e(route('tenants.view', $tenants->id)); ?>">
-    <div class="inline- mt-4">
-        <label for="first_name" class="text-l font-semibold font-Montserrat" style="margin-left: 0rem; color: #888888">First Name</label>
-        <input type="text" name="first_name" value="<?php echo e($tenants->first_name); ?>" style=" height: 3rem; width:20rem;" class="mt-4 drop-shadow-xl  ml-6  p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl  dark:bg-gray-100 dark:placeholder-gray-400">
-    </div>
-    <div class="inline- mt-4 ml-4">
-        <label for="last_name"  class="text-l font-semibold font-Montserrat" style="margin-left: 0rem; color: #888888">Last Name</label>
-        <input type="text" name="last_name" value="<?php echo e($tenants->last_name); ?>" style=" height: 3rem; width:20rem;" class="mt-4 drop-shadow-xl  ml-6  p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl  dark:bg-gray-100 dark:placeholder-gray-400">
-    </div>
-    <div></div>
-    <div class="inline- mt-4">
-        <label for="email" class="text-l font-semibold font-Montserrat" style="margin-left: 0rem; color: #888888">Email</label>
-        <input type="email" name="email" value="<?php echo e($tenants->email); ?>" style=" height: 3rem; width:20rem;" class="mt-4 drop-shadow-xl  ml-6  p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl  dark:bg-gray-100 dark:placeholder-gray-400">
-    </div>
-
-    <div class="inline- mt-4 ml-4">
-        <label for="address" class="text-l font-semibold font-Montserrat" style="margin-left: 0rem; color: #888888">Address</label>
-        <input type="text" name="address" value="<?php echo e($tenants->address); ?>" style=" height: 3rem; width:20rem;" class="mt-4 drop-shadow-xl  ml-6  p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl  dark:bg-gray-100 dark:placeholder-gray-400">
-    </div>
-    <div></div>
-    <div class="inline- mt-4">
-        <label for="phone_number" class="text-l font-semibold font-Montserrat" style="margin-left: 0rem; color: #888888">Phone Number</label>
-        <input type="text" name="phone_number" value="<?php echo e($tenants->phone_number); ?>" style=" height: 3rem; width:20rem;" class="mt-4 drop-shadow-xl  ml-6  p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl  dark:bg-gray-100 dark:placeholder-gray-400">
-    </div>
-    <div class="inline- mt-4 ml-4">
-        <label for="status" class="text-l font-semibold font-Montserrat" style="margin-left: 0rem; color: #888888">Status</label>
-        <input type="text" name="status" value="<?php echo e($tenants->status); ?>" style=" height: 3rem; width:20rem;" class="mt-4 drop-shadow-xl  ml-6  p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl  dark:bg-gray-100 dark:placeholder-gray-400">
-    </div>
-
-    <div class="inline- mt-4 ml-4">
-        <label for="tenant_status" class="text-l font-semibold font-Montserrat" style="margin-left: 0rem; color: #888888">Tenant Status</label>
-        <input type="text" name="tenant_status" value="<?php echo e($tenants->tenant_status); ?>" style=" height: 3rem; width:20rem;" class="mt-4 drop-shadow-xl  ml-6  p-3.5 bg-gray-10 text-gray-900 sm:text-sm rounded-xl  dark:bg-gray-100 dark:placeholder-gray-400">
-    </div>
-
-    <div class="mt-8">
-        <a href="/statuses" class="drop-shadow-2xl mt-6 text-xl text-white bg-primary-600 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-full text-md px-10 py-2.5 sm:text-center" style="background-color:#22215B; height: 3.5rem; width: 50rem; display: flex; justify-content: center; align-items: center; text-decoration: none;">
-            Return
-        </a>
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+            <a href="{{ route('statuses.index') }}" class="px-4 py-2 text-sm text-gray-600 hover:underline">Back to Statuses</a>
+            <a href="{{ route('tenants.edit', $tenant) }}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg">
+                Edit Tenant
+            </a>
+        </div>
     </div>
 </div>
-</form>
-
-</form>
-</div>
-</div>
-
 @endsection
