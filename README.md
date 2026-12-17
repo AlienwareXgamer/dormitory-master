@@ -1,64 +1,52 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Leticia Dormitory — Dormitory Management System
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Location:** `#107, Lot 239A S. Artiaga St., Brgy. 33-D, Davao City`  
+**Stack:** Laravel 8.75, PHP 8.2, SQLite / MySQL, Tailwind CSS, Blade
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Branch Documentation
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Branch | Purpose & Contents |
+|---|---|
+| `legacy-original` | Preserves the untouched original files from 3–4 years ago as a historical baseline. |
+| `Project-Revival-Phase-1` | Foundation, `bootstrap/`, `app/Providers/`, `.env.example`, database migrations (including RBAC/MFA, split audit logs, enterprise schema, and immutability triggers), models, seeders, and `config/auth.php`. |
+| `Project-Revival-Phase-2` | Backend controllers, `SecurityHeaders` & `RoleMiddleware`, `BillingService` (centavo math & Leticia SOA), `AuditService` (RA 10173), scheduled Artisan commands, and role-isolated `routes/web.php` & `routes/api.php`. |
+| `Project-Revival-Phase-3` | Modern Tailwind UI, Dark Mode (`localStorage` + toggle), ambient gradient & animations, Leticia Dormitory Statement of Account (SOA), Resident Portal, and role-isolated navigation. |
+| `Project-Revival-Phase-4` | Automated PHPUnit tests (`RbacAndBolaTest`, `BillingIntegrityTest`), `scripts/backup-db.ps1`, view cache cleanup, and updated `README.md`. |
+| `main` | Latest production-ready branch containing all completed phases. |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Features by Role
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Admin (`role: admin`)**: Full access to Dashboard KPIs, Rooms & Tenants, Pending Bills, Billing & Ledger (SOA generation, QR Ph / GCash proof approval queue, CSV export), Payments, Contracts (upload & approval), Leave Requests, Service Requests, Announcements, Room Inventory, Visitor Log, Archived Tenants, and **RA 10173 Audit Logs**.
+- **Staff (`role: staff`)**: Operational access to Dashboard, Rooms, Billing, Payments, and Service Requests (Audit Logs restricted to Admin).
+- **Resident (`tenant` guard)**: Unified Resident Portal (`/tenant/portal`) with itemized Leticia Dormitory SOA, printable/PDF SOA, payment proof upload, maintenance requests, amenity booking, self-service Visitor Log, and Announcement notifications with **Mark all as read**.
+- **Guest**: Public landing page and Room Reservations (`/roomeds`) with real-time availability synced to occupied rooms.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Setup & Running Locally
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+```powershell
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed --force
+php artisan storage:link
+php artisan serve
+```
 
-### Premium Partners
+Open **http://127.0.0.1:8000**.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+### Seeded Accounts
+- **Admin:** `admin@dormitory.com` / `password` (`/admin/login`)
+- **Staff:** `staff@dormitory.com` / `password` (`/admin/login`)
+- **Resident:** `tenant@dormitory.com` / `password` (`/tenant/login`)
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Testing & Backups
+```powershell
+php artisan test
+.\scripts\backup-db.ps1
+```
